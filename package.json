@@ -11,7 +11,7 @@
   "author": "Crawl Cove",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/CrawlCove/seo-audit-google-sheets.git" },
-  "homepage": "https://crawlcove.com/?utm_source=github&utm_medium=seo-audit-google-sheets",
+  "homepage": "https://crawlcove.com/?utm_source=github&utm_medium=referral&utm_campaign=seo-audit-google-sheets",
   "devDependencies": {
     "vitest": "^5.0.2"
   }

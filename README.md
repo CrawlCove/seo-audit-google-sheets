@@ -1,8 +1,8 @@
-<a href="https://crawlcove.com/download?utm_source=github&utm_medium=readme&utm_campaign=seo-audit-google-sheets"><img src="https://raw.githubusercontent.com/CrawlCove/.github/main/banners/seo-audit-google-sheets.svg" width="1200" alt="seo-audit-google-sheets: An Apps Script add-on that turns a site crawl export into an audit workbook: pages, issues by type, pages by status and title and meta flags." /></a>
+<a href="https://crawlcove.com/download?utm_source=github&utm_medium=referral&utm_campaign=seo-audit-google-sheets"><img src="https://raw.githubusercontent.com/CrawlCove/.github/main/banners/seo-audit-google-sheets.svg" width="1200" alt="seo-audit-google-sheets: An Apps Script add-on that turns a site crawl export into an audit workbook: pages, issues by type, pages by status and title and meta flags." /></a>
 
 # seo-audit-google-sheets
 
-An **SEO audit in Google Sheets**: an Apps Script add-on that imports a [Crawl Cove](https://crawlcove.com/?utm_source=github&utm_medium=seo-audit-google-sheets) crawl export into a standard SEO audit workbook: a **Summary**, every **Page** with its 29 export columns, an **Issues** list, **Issues by type**, **Pages by status**, and **Title & meta flags** with conditional formatting. One menu item, no copy-pasting formulas, and the issue rules are the same ones [seo-mcp-server](https://github.com/CrawlCove/seo-mcp-server) uses, so the sheet and an AI assistant agree on the numbers.
+An **SEO audit in Google Sheets**: an Apps Script add-on that imports a [Crawl Cove](https://crawlcove.com/?utm_source=github&utm_medium=referral&utm_campaign=seo-audit-google-sheets) crawl export into a standard SEO audit workbook: a **Summary**, every **Page** with its 29 export columns, an **Issues** list, **Issues by type**, **Pages by status**, and **Title & meta flags** with conditional formatting. One menu item, no copy-pasting formulas, and the issue rules are the same ones [seo-mcp-server](https://github.com/CrawlCove/seo-mcp-server) uses, so the sheet and an AI assistant agree on the numbers.
 
 Works with both export formats the desktop app writes from Reports → Export: JSON ([crawlcove-export-spec](https://github.com/CrawlCove/seo-crawl-export-spec)) and CSV. A Screaming Frog export works too once converted with [screaming-frog-export-converter](https://github.com/CrawlCove/screaming-frog-export-converter).
 
@@ -42,9 +42,9 @@ A ready-made template workbook with the script installed and charts on the Summa
 
 ## Works with CrawlCove
 
-The export comes from [Crawl Cove](https://crawlcove.com/?utm_source=github&utm_medium=seo-audit-google-sheets), the desktop SEO crawler: crawl a site, open Reports, Export JSON or CSV, import here. The app's own report ranks fixes by impact and keeps history over time; the sheet is for sharing with a client or building your own pivots.
+The export comes from [Crawl Cove](https://crawlcove.com/?utm_source=github&utm_medium=referral&utm_campaign=seo-audit-google-sheets), the desktop SEO crawler: crawl a site, open Reports, Export JSON or CSV, import here. The app's own report ranks fixes by impact and keeps history over time; the sheet is for sharing with a client or building your own pivots.
 
-This repo has its own page on crawlcove.com: [Crawl Cove Google Sheets add-on](https://crawlcove.com/open-source/crawlcove-sheets?utm_source=github&utm_medium=seo-audit-google-sheets).
+This repo has its own page on crawlcove.com: [Crawl Cove Google Sheets add-on](https://crawlcove.com/open-source/crawlcove-sheets?utm_source=github&utm_medium=referral&utm_campaign=seo-audit-google-sheets).
 
 ## Related tools
 
