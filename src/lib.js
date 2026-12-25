@@ -4,7 +4,7 @@
  * the tests. Everything that touches SpreadsheetApp lives in Code.js.
  *
  * Reads a Crawl Cove crawl export (JSON per crawlcove-export-spec 1.0.0, or
- * the app's CSV export with the same 29 columns) and turns it into the rows
+ * the app's CSV export: the same 29 fields plus CSV-only columns) and turns it into the rows
  * of an audit workbook. Issue rules match crawlcove-mcp's get_issues, so a
  * number in the sheet agrees with what an assistant would report.
  */
@@ -28,6 +28,15 @@ var CC_ISSUE_TYPES = [
 
 var CC_CSV_COLUMNS = ['URL', 'Final URL', 'Status', 'Content-Type', 'Depth', 'Indexable', 'Title', 'Title length', 'Meta description', 'Meta length', 'Canonical', 'HTML lang', 'Robots meta', 'X-Robots-Tag', 'H1 count', 'Word count', 'Internal links', 'External links', 'Images', 'Images missing alt', 'Response time (ms)', 'Byte size', 'Rendered', 'Redirect hops', 'Fetch error', 'Schema blocks', 'hreflang count', 'Content fingerprint', 'Findings']
 var CC_JSON_FIELDS = ['url', 'finalUrl', 'statusCode', 'contentType', 'depth', 'indexable', 'title', 'titleLength', 'metaDescription', 'metaLength', 'canonical', 'htmlLang', 'robotsMeta', 'xRobotsTag', 'h1Count', 'wordCount', 'linksInternal', 'linksExternal', 'imageCount', 'imagesMissingAlt', 'responseTimeMs', 'byteSize', 'rendered', 'redirectHops', 'fetchError', 'schemaBlocks', 'hreflangCount', 'contentFingerprint', 'findingsCount']
+
+/**
+ * What Sheets would read as a formula. Page titles come from strangers' sites,
+ * so a cell like =IMPORTXML(...) must land as text. Same rule as the app's CSV.
+ */
+var CC_FORMULA = /^\s*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]|^[\t\r]/
+function ccUnguard(v) { return typeof v === 'string' && v.charAt(0) === "'" && CC_FORMULA.test(v.slice(1)) ? v.slice(1) : v }
+function ccGuard(v) { return typeof v === 'string' && CC_FORMULA.test(v) ? "'" + v : v }
+function ccGuardRows(rows) { return rows.map(function (r) { return r.map(ccGuard) }) }
 
 /** RFC 4180 CSV → rows. Handles a BOM, quoted commas/newlines, doubled quotes, CRLF. */
 function ccParseCsv(text) {
@@ -59,7 +68,12 @@ function ccInt(v) { if (v === null || v === undefined || v === '') return null; 
 function ccStr(v) { if (v === null || v === undefined) return null; v = String(v); return v === '' ? null : v }
 function ccBool(v) { return v === true || v === 'yes' || v === 'true' || v === 'TRUE' }
 
-/** The app's CSV export → the same page objects as the JSON export. */
+/** The CSV-only columns (Inlinks, H1, Schema types…): every header the JSON export has no field for. */
+function ccExtraHeader(header) {
+  return header.filter(function (h, i) { return h !== '' && header.indexOf(h) === i && CC_CSV_COLUMNS.indexOf(h) === -1 })
+}
+
+/** The app's CSV export → the same page objects as the JSON export, plus the CSV-only cells in p.extra. */
 function ccPagesFromCsv(text) {
   var rows = ccParseCsv(text)
   if (rows.length === 0) throw new Error('Empty CSV.')
@@ -72,10 +86,11 @@ function ccPagesFromCsv(text) {
   if (idx.url === undefined) throw new Error('This CSV has no "URL" column. Export it from Crawl Cove → Reports → Export CSV. (Got: ' + header.slice(0, 6).join(', ') + ')')
   var ints = { statusCode: 1, depth: 1, titleLength: 1, metaLength: 1, h1Count: 1, wordCount: 1, linksInternal: 1, linksExternal: 1, imageCount: 1, imagesMissingAlt: 1, responseTimeMs: 1, byteSize: 1, redirectHops: 1, schemaBlocks: 1, hreflangCount: 1, findingsCount: 1 }
   var bools = { indexable: 1, rendered: 1 }
+  var extraCols = ccExtraHeader(header)
   return rows.slice(1).map(function (row) {
     var p = {}
     CC_JSON_FIELDS.forEach(function (f) {
-      var v = idx[f] === undefined ? undefined : row[idx[f]]
+      var v = idx[f] === undefined ? undefined : ccUnguard(row[idx[f]])
       if (bools[f]) p[f] = ccBool(v)
       else if (ints[f]) p[f] = ccInt(v)
       else p[f] = ccStr(v)
@@ -85,6 +100,8 @@ function ccPagesFromCsv(text) {
     if (p.hreflangCount === null) p.hreflangCount = 0
     if (p.findingsCount === null) p.findingsCount = 0
     if (p.contentFingerprint === null) p.contentFingerprint = ''
+    p.extra = {}
+    extraCols.forEach(function (h) { var v = ccUnguard(row[header.indexOf(h)]); p.extra[h] = v === undefined ? '' : v })
     return p
   }).filter(function (p) { return p.url !== null })
 }
@@ -197,7 +214,8 @@ function ccBuildWorkbook(dataset) {
     ['Made with Crawl Cove', 'https://crawlcove.com/?utm_source=sheets&utm_medium=referral&utm_campaign=seo-audit-google-sheets']
   ]
 
-  var pagesRows = [CC_CSV_COLUMNS.concat(['Issues on page'])]
+  var extraCols = pages.length && pages[0].extra ? Object.keys(pages[0].extra) : []
+  var pagesRows = [CC_CSV_COLUMNS.concat(['Issues on page'], extraCols)]
   var issuesPerUrl = {}
   issues.forEach(function (i) { issuesPerUrl[i.url] = (issuesPerUrl[i.url] || 0) + 1 })
   pages.forEach(function (p) {
@@ -206,7 +224,7 @@ function ccBuildWorkbook(dataset) {
       if (v === null || v === undefined) return ''
       if (typeof v === 'boolean') return v ? 'yes' : 'no'
       return v
-    }).concat([issuesPerUrl[p.url] || 0]))
+    }).concat([issuesPerUrl[p.url] || 0], extraCols.map(function (h) { return p.extra[h] })))
   })
 
   var issuesRows = [['Issue', 'URL', 'Detail']]
@@ -229,12 +247,12 @@ function ccBuildWorkbook(dataset) {
   })
 
   return {
-    summary: summary,
-    pages: pagesRows,
-    issues: issuesRows,
+    summary: ccGuardRows(summary),
+    pages: ccGuardRows(pagesRows),
+    issues: ccGuardRows(issuesRows),
     issuesByType: byTypeRows,
     pagesByStatus: byStatusRows,
-    titleMetaFlags: flagsRows,
+    titleMetaFlags: ccGuardRows(flagsRows),
     counts: { pages: pages.length, indexable: indexable, issues: issues.length }
   }
 }

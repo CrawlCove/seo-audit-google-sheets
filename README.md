@@ -2,7 +2,7 @@
 
 # seo-audit-google-sheets
 
-An **SEO audit in Google Sheets**: an Apps Script add-on that imports a [Crawl Cove](https://crawlcove.com/?utm_source=github&utm_medium=referral&utm_campaign=seo-audit-google-sheets) crawl export into a standard SEO audit workbook: a **Summary**, every **Page** with its 29 export columns, an **Issues** list, **Issues by type**, **Pages by status**, and **Title & meta flags** with conditional formatting. One menu item, no copy-pasting formulas, and the issue rules are the same ones [seo-mcp-server](https://github.com/CrawlCove/seo-mcp-server) uses, so the sheet and an AI assistant agree on the numbers.
+An **SEO audit in Google Sheets**: an Apps Script add-on that imports a [Crawl Cove](https://crawlcove.com/?utm_source=github&utm_medium=referral&utm_campaign=seo-audit-google-sheets) crawl export into a standard SEO audit workbook: a **Summary**, every **Page** with its export columns, an **Issues** list, **Issues by type**, **Pages by status**, and **Title & meta flags** with conditional formatting. One menu item, no copy-pasting formulas, and the issue rules are the same ones [seo-mcp-server](https://github.com/CrawlCove/seo-mcp-server) uses, so the sheet and an AI assistant agree on the numbers.
 
 Works with both export formats the desktop app writes from Reports → Export: JSON ([crawlcove-export-spec](https://github.com/CrawlCove/seo-crawl-export-spec)) and CSV. A Screaming Frog export works too once converted with [screaming-frog-export-converter](https://github.com/CrawlCove/screaming-frog-export-converter).
 
@@ -22,7 +22,7 @@ With [clasp](https://github.com/google/clasp): copy `.clasp.json.example` to `.c
 | Sheet | Contents |
 |---|---|
 | Summary | Pages crawled, indexable pages, pages with issues, issue count, export time, run id, whether the crawl hit its page cap. |
-| Pages | One row per crawled URL with all 29 export columns (status, indexability, title/meta and their lengths, canonical, robots, H1 count, word count, links, images, response time, size, redirect hops, fetch error, schema blocks, hreflang count, fingerprint, findings) plus "Issues on page". Filter and frozen header. 3xx rows amber, 4xx/5xx red. |
+| Pages | One row per crawled URL with all 29 export columns (status, indexability, title/meta and their lengths, canonical, robots, H1 count, word count, links, images, response time, size, redirect hops, fetch error, schema blocks, hreflang count, fingerprint, findings) plus "Issues on page". A CSV export adds the columns only the CSV has: inlinks, H1 text, schema types, in sitemap, Open Graph, Search Console figures and any custom search or extraction. Filter and frozen header. 3xx rows amber, 4xx/5xx red. |
 | Issues | One row per issue: type, URL, detail. |
 | Issues by type | Count per type with a one-line meaning, in a fixed order so you can chart it. |
 | Pages by status | Count per HTTP status (plus "No response" / "Fetch error"). |
