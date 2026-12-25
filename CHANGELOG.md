@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0, 2026-12-25
+
+- **Security:** text from crawled pages is always written as text. Before, a
+  page titled `=IMPORTXML(...)` in a JSON export was written to the sheet as a
+  live formula. Update an installed copy by pasting the new `src/lib.js` over
+  the old one in the Apps Script editor.
+- A CSV import keeps every column. The app's CSV has grown from 29 columns to
+  41, plus custom search, extraction and Search Console columns; they now
+  follow "Issues on page" on the Pages sheet instead of being dropped.
+
 ## 1.1.0, 2026-11-20
 
 - Duplicate titles are only counted among pages that compete in search: a 200
