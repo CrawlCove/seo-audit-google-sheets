@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1, 2026-12-26
+
+- A noindex is read as Google reads it: `none` counts, `max-image-preview: none` does
+  not, and neither does an `X-Robots-Tag` rule for another crawler (`otherbot: noindex`).
+  Update an installed copy by pasting the new `src/lib.js` over the old one.
+
 ## 1.2.0, 2026-12-25
 
 - **Security:** text from crawled pages is always written as text. Before, a

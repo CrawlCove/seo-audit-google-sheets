@@ -1,6 +1,6 @@
 {
   "name": "crawlcove-sheets",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Google Sheets add-on (Apps Script) that imports a Crawl Cove crawl export into a standard SEO audit workbook: pages, issues by type, pages by status, title and meta length flags.",
   "scripts": {
