@@ -118,8 +118,25 @@ function ccLoad(input) {
   return { source: 'json', exportedAt: data.exportedAt || null, auditRunId: data.auditRunId === undefined ? null : data.auditRunId, runIncomplete: !!data.runIncomplete, pages: data.pages }
 }
 
+/** "none" is Google's short form of "noindex, nofollow"; "max-image-preview: none" is about pictures. */
+function ccSaysNoindex(directives) {
+  return /(^|[\s,])(noindex|none)(?=[\s,]|$)/i.test((directives || '').replace(/max-[a-z-]+\s*:\s*[^\s,]+/gi, ''))
+}
+
+/** The header's noindex, for Google or for everyone: a rule for another crawler ("otherbot: noindex, nofollow") holds until the next name. */
+function ccHeaderSaysNoindex(header) {
+  var forGoogle = true
+  var parts = (header || '').split(',')
+  for (var i = 0; i < parts.length; i++) {
+    var named = /^\s*(?!max-|unavailable_after)([\w-]+)\s*:\s*([\s\S]*)$/i.exec(parts[i])
+    if (named) forGoogle = /^googlebot$/i.test(named[1])
+    if (forGoogle && ccSaysNoindex(named ? named[2] : parts[i])) return true
+  }
+  return false
+}
+
 function ccIsNoindex(p) {
-  return /\bnoindex\b/i.test(p.robotsMeta || '') || /\bnoindex\b/i.test(p.xRobotsTag || '')
+  return ccSaysNoindex(p.robotsMeta) || ccHeaderSaysNoindex(p.xRobotsTag)
 }
 
 /**
@@ -179,7 +196,7 @@ function ccIssues(pages) {
     }
     if (p.h1Count === 0) out.push({ type: 'missing-h1', url: p.url, detail: 'no <h1>' })
     else if (p.h1Count !== null && p.h1Count > 1) out.push({ type: 'multiple-h1', url: p.url, detail: p.h1Count + ' <h1> elements' })
-    if (ccIsNoindex(p)) out.push({ type: 'noindex', url: p.url, detail: 'robots: ' + (p.robotsMeta || p.xRobotsTag) })
+    if (ccIsNoindex(p)) out.push({ type: 'noindex', url: p.url, detail: ccSaysNoindex(p.robotsMeta) ? 'robots: ' + p.robotsMeta : 'X-Robots-Tag: ' + p.xRobotsTag })
     if (p.indexable && !p.canonical) out.push({ type: 'missing-canonical', url: p.url, detail: 'indexable page without a canonical' })
   })
   return out
