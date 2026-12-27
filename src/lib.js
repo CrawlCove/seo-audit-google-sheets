@@ -66,6 +66,8 @@ function ccParseCsv(text) {
 
 function ccInt(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null }
 function ccStr(v) { if (v === null || v === undefined) return null; v = String(v); return v === '' ? null : v }
+// Chinese, Japanese and Korean characters are drawn as wide as two letters: how many to add.
+function ccWide(text) { return (text.match(/[\u1100-\u115F\u2E80-\u303E\u3041-\u4DBF\u4E00-\u9FFF\uA000-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE10-\uFE19\uFE30-\uFE6F\uFF00-\uFF60\uFFE0-\uFFE6]/g) || []).length }
 function ccBool(v) { return v === true || v === 'yes' || v === 'true' || v === 'TRUE' }
 
 /** The CSV-only columns (Inlinks, H1, Schema types…): every header the JSON export has no field for. */
@@ -258,8 +260,8 @@ function ccBuildWorkbook(dataset) {
     if (!(p.statusCode === 200 && !p.fetchError)) return
     var tl = p.title ? (p.titleLength === null || p.titleLength === undefined ? p.title.length : p.titleLength) : 0
     var ml = p.metaDescription ? (p.metaLength === null || p.metaLength === undefined ? p.metaDescription.length : p.metaLength) : 0
-    var tf = !p.title ? 'missing' : tl > CC_TITLE_MAX ? 'too long' : tl < 30 ? 'short' : 'ok'
-    var mf = !p.metaDescription ? 'missing' : ml > CC_META_MAX ? 'too long' : ml < 70 ? 'short' : 'ok'
+    var tf = !p.title ? 'missing' : tl > CC_TITLE_MAX ? 'too long' : tl + ccWide(p.title) < 30 ? 'short' : 'ok'
+    var mf = !p.metaDescription ? 'missing' : ml > CC_META_MAX ? 'too long' : ml + ccWide(p.metaDescription) < 70 ? 'short' : 'ok'
     flagsRows.push([p.url, p.title || '', tl, tf, p.metaDescription || '', ml, mf])
   })
 

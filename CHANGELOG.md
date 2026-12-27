@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- A Chinese, Japanese or Korean title or description is no longer flagged short for
+  having few characters: each counts as two letters, as wide as a result draws it.
+
 ## 1.2.1, 2026-12-26
 
 - A noindex is read as Google reads it: `none` counts, `max-image-preview: none` does
