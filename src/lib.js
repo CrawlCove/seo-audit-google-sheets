@@ -173,6 +173,11 @@ function ccCompetes(p) {
   return p.statusCode === 200 && !p.fetchError && !(p.redirectHops > 0) && !ccIsNoindex(p) && !ccCanonicalizesElsewhere(p)
 }
 
+/** A 401, 403, 418 or 429 is the site turning the crawler away, not a dead page: say so. Same words as seo-mcp-server. */
+function ccFailure(status) {
+  return 'HTTP ' + status + ([401, 403, 418, 429].indexOf(status) === -1 ? '' : ': the site refused the crawler, so this page was not checked. It may work in a browser')
+}
+
 /** Issues per page, same rules as seo-mcp-server get_issues. Returns [{type, url, detail}]. */
 function ccIssues(pages) {
   var out = []
@@ -181,7 +186,7 @@ function ccIssues(pages) {
   pages.forEach(function (p) {
     var okHtml = p.statusCode === 200 && !p.fetchError
     if (p.fetchError || p.statusCode === null || p.statusCode >= 400) {
-      out.push({ type: 'broken-page', url: p.url, detail: p.fetchError || ('HTTP ' + p.statusCode) })
+      out.push({ type: 'broken-page', url: p.url, detail: p.fetchError || ccFailure(p.statusCode) })
     }
     if (p.redirectHops >= 2) out.push({ type: 'redirect-chain', url: p.url, detail: p.redirectHops + ' hops → ' + p.finalUrl })
     if (!okHtml) return

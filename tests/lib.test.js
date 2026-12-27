@@ -34,6 +34,10 @@ describe('ccIssues (same rules as crawlcove-mcp)', () => {
   const page = (o) => Object.assign({ url: 'https://a.test/', finalUrl: 'https://a.test/', statusCode: 200, fetchError: null, indexable: true, title: 'A fine title for a page', titleLength: null, metaDescription: 'A meta description long enough to be sensible for search results and readers alike.', metaLength: null, h1Count: 1, canonical: 'https://a.test/', robotsMeta: null, xRobotsTag: null, redirectHops: 0 }, o)
   const types = (pages) => lib.ccIssues(pages).map((i) => i.type).sort()
   it('is quiet on a clean page', () => expect(types([page({})])).toEqual([]))
+  it('says a page that refused the crawler was not checked', () => {
+    expect(lib.ccIssues([page({ statusCode: 403 })])[0].detail).toContain('refused the crawler, so this page was not checked')
+    expect(lib.ccIssues([page({ statusCode: 404 })])[0].detail).toBe('HTTP 404')
+  })
   it('flags each rule', () => {
     expect(types([page({ statusCode: 404 })])).toEqual(['broken-page'])
     expect(types([page({ statusCode: null, fetchError: 'ETIMEDOUT' })])).toEqual(['broken-page'])
