@@ -89,6 +89,17 @@ describe('ccBuildWorkbook', () => {
     expect(flags.every((r) => ['missing', 'too long', 'short', 'ok'].includes(r[3]) && ['missing', 'too long', 'short', 'ok'].includes(r[6]))).toBe(true)
     expect(flags.length).toBeLessThanOrEqual(7)
   })
+  it('does not call a Korean title short for having few characters', () => {
+    const data = JSON.parse(sample)
+    const page = data.pages.find((p) => p.statusCode === 200 && !p.fetchError)
+    page.title = '서울 동네 빵집, 매일 아침 갓 구운 천연발효 빵'
+    page.titleLength = page.title.length
+    const row = () => lib.ccBuildWorkbook(lib.ccLoad(JSON.stringify(data))).titleMetaFlags.find((r) => r[0] === page.url)
+    expect(row()[3]).toBe('ok')
+    page.title = '서울 빵집'
+    page.titleLength = page.title.length
+    expect(row()[3]).toBe('short')
+  })
   it('adds the CSV-only columns after the fixed ones, for a file written by the app', () => {
     const app = lib.ccBuildWorkbook(lib.ccLoad(appCsv))
     expect(app.pages[0].slice(0, 30)).toEqual(wb.pages[0])
