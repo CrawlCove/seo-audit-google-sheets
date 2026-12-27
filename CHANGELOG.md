@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A page that answered 401, 403, 418 or 429 is still listed as broken, but the detail says the site
+  refused the crawler and the page may be fine.
 - A Chinese, Japanese or Korean title or description is no longer flagged short for
   having few characters: each counts as two letters, as wide as a result draws it.
 
